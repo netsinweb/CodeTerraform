@@ -5,29 +5,31 @@ max_input_slot = 10
 # Active Orderの検索
 def get_active_order():
     orders = self.orders()
-    active_order = dict()
     for order in orders:
         if order.status == "active":
-            active_order = order
+            return order
             break
-    return active_order
+    return None
 
 # オーダーの設定
 def set_active_order():
     active_order = get_active_order()
-    if active_order==dict():
-        print("新たなオーダーを設定します")
-        orders = self.orders()
-        for order in orders:
-            if order.biome == biome and order.status=="available":
-                res = self.set_order(order.id)
-                if res.status!="ok":
-                    print("新たなオーダーの設定に失敗しました")
-                    print(res.message)
-                    return
-                active_order = order
-                print(order.name + "を設定しました")
-                break
+
+    if active_order is not None:
+        return True
+
+    orders = self.orders()
+    for order in orders:
+        if order.biome == biome and order.status=="available":
+            res = self.set_order(order.id)
+            if res.status!="ok":
+                print("新たなオーダーの設定に失敗しました")
+                print(res.message)
+                return False
+
+            print(order.name + "を設定しました")
+            return True
+        return False
 
 # インベントリ内の確認
 def find_inventory():
@@ -36,7 +38,7 @@ def find_inventory():
         # サンプル必要数を取得
         need_qua = require[1] - active_order.delivered[require[0]]
         if need_qua == 0: continue
-        
+
         # Inventory内のサンプルの数を取得
         inv = get_component("inventory")
         inv_stacks = inv.stacks()
@@ -131,23 +133,26 @@ def sample_output():
 
 while True:
     if command=="all" or command=="order":
-        set_active_order()
-    
+        res = set_active_order()
+        if res is False:
+            sleep(1.0)
+            continue
+
     if command=="all":
         is_exist = False
         while not is_exist:
             is_exist = find_inventory()
-    
+
     if command=="find":
         is_exist = find_inventory()
         if is_exist: print("サンプルがインベントリ内にあります")
         else: print("サンプルはありません")
-    
+
     if command=="all" or command=="input":
         input_sample()
-    
+
     if command=="all" or command=="deliver":
         sample_deliver()
-    
+
     if command=="all" or command=="output":
         sample_output()

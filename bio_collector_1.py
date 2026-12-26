@@ -45,6 +45,7 @@ def awaitPlan():
                 "count": com.command.args.num
             })
             return plan
+        sleep(1.0)
 
 # 採取ターゲットの取得
 def getTarget(item_id):
